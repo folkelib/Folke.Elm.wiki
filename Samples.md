@@ -3,15 +3,15 @@ A dd a connection string into the app.config or web.config file of your applicat
 
 ```c#
 <connectionStrings>
-    <add name="folke" providerName="MySql.Data.MySqlClient" connectionString="Server=localhost;Database=folke;Uid=folke;Pwd=test;" />
+    <add name="elm" providerName="MySql.Data.MySqlClient" connectionString="Server=localhost;Database=folke;Uid=folke;Pwd=test;" />
   </connectionStrings>
 ```
-Then in your code create a database context object (called ```_session``` below) through a database driver. We use MySql in the example below:
+Then in your code create a database context object (called ```session``` below) through a database driver and a mapper (the mapper will hold the mappings between the classes and the database tables). We use MySql in the example below:
 ```c#
-var session = new FolkeConnection(new MySqlDriver(), ConfigurationManager.ConnectionStrings["folke"].ConnectionString);
+var session = new FolkeConnection(new MySqlDriver(), new Mapper(), ConfigurationManager.ConnectionStrings["elm"].ConnectionString);
 FolkeConnection session = new FolkeConnection(driver);
 ```
-```_session``` is now your database context object.
+```session``` is now your database context object.
 
 ## Update the database schema
 
@@ -26,36 +26,30 @@ Any other class of the namespace would have the same effect.
 It's very easy to save objects to the database. Since the database context is Disposable it's recommended to proceed in a ```using()``` statement to make sure the session is automatically disposed when done. Let's create a "Ian Banks" author.
 ```c#
 using(var transation = session.BeginTransaction()){
-	try{
 		Author author = new Author();
 		author.FirstName = "Ian";
 		author.LastName = "Banks";
 		session.Save(author);
 		transaction.Commit();
-		}
-	catch(exception ex){
-		throw Exception(ex.InnerMessage);
-		transaction.Rollback();
-		}
 	}
 ```
 ## Selecting database entries
 
-Folke.Orm will return an object of the specified class with the provided ```id```. For instance for a "Book" object:
-```c#
-Book myBook = session.Get<Book>(id);
-```
-The ```Get()``` method will throw an error if the id doesn't exist. If you need a null to be returned, use ```Load()```:
+Elm will return an object of the specified class with the provided ```id```. For instance for a "Book" object:
 ```c#
 Book myBook = session.Load<Book>(id);
 ```
+The ```Load()``` method will throw an error if the id doesn't exist. If you need a null to be returned, use ```Get()```:
+```c#
+Book myBook = session.Get<Book>(id);
+```
 You can of course send more complex queries with WHERE or JOIN clauses. Let's return all the books from Ian Banks that we created before.
 ```c#
-List books = session.QueryOver<Book>()
+var books = session.SelectAllFrom<Book>()
 			.Where(x => x.Author == author)
-			.List();
+			.ToList();
 					
-	foreach(Book book in books){
+	foreach(var book in books){
 		console.WriteLine(book.Title);
 	}
 ```
