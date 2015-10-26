@@ -24,7 +24,7 @@ Any other class of the namespace would have the same effect.
 
 It's very easy to save objects to the database. Since the database context is Disposable it's recommended to proceed in a ```using()``` statement to make sure the session is automatically disposed when done. Let's create a "Ian Banks" author.
 ```c#
-using(var transation = session.BeginTransaction()){
+using(var transaction = session.BeginTransaction()){
 		Author author = new Author();
 		author.FirstName = "Ian";
 		author.LastName = "Banks";
