@@ -9,7 +9,6 @@ A dd a connection string into the app.config or web.config file of your applicat
 Then in your code create a database context object (called ```session``` below) through a database driver and a mapper (the mapper will hold the mappings between the classes and the database tables). We use MySql in the example below:
 ```c#
 var session = new FolkeConnection(new MySqlDriver(), new Mapper(), ConfigurationManager.ConnectionStrings["elm"].ConnectionString);
-FolkeConnection session = new FolkeConnection(driver);
 ```
 ```session``` is now your database context object.
 
